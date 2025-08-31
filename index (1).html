@@ -1,0 +1,2859 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>废土纪元 - 官方游戏网站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wasteland: {
+                            primary: '#3D2C14',
+                            secondary: '#5C4033',
+                            accent: '#FF3A20',
+                            neon: '#00F0FF',
+                            dark: '#121212',
+                            light: '#E0E0C7',
+                            faction: {
+                                federation: '#1E293B',
+                                metro: '#3F6212',
+                                sparta: '#DC2626',
+                                whitemask: '#F3F4F6',
+                                nuclear: '#F59E0B',
+                                umbrella: '#7C3AED',
+                                neworder: '#0EA5E9',
+                                raider: '#7F1D1D',
+                                machine: '#64748B',
+                                cult: '#8B4513'
+                            }
+                        }
+                    },
+                    fontFamily: {
+                        wasteland: ['Courier New', 'Courier', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glitch': 'glitch 2s infinite',
+                        'flicker': 'flicker 3s linear infinite',
+                        'radiation': 'radiation 1.5s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        glitch: {
+                            '0%, 100%': { textShadow: '0.05em 0 0 rgba(255,0,0,.75), -0.025em -0.05em 0 rgba(0,255,0,.75), 0.025em 0.05em 0 rgba(0,0,255,.75)' },
+                            '14%': { textShadow: '0.05em 0 0 rgba(255,0,0,.75), -0.025em -0.05em 0 rgba(0,255,0,.75), 0.025em 0.05em 0 rgba(0,0,255,.75)' },
+                            '15%': { textShadow: '-0.05em -0.025em 0 rgba(255,0,0,.75), 0.025em 0.025em 0 rgba(0,255,0,.75), -0.05em -0.05em 0 rgba(0,0,255,.75)' },
+                            '49%': { textShadow: '-0.05em -0.025em 0 rgba(255,0,0,.75), 0.025em 0.025em 0 rgba(0,255,0,.75), -0.05em -0.05em 0 rgba(0,0,255,.75)' },
+                            '50%': { textShadow: '0.025em 0.05em 0 rgba(255,0,0,.75), 0.05em 0 0 rgba(0,255,0,.75), 0 -0.05em 0 rgba(0,0,255,.75)' },
+                            '99%': { textShadow: '0.025em 0.05em 0 rgba(255,0,0,.75), 0.05em 0 0 rgba(0,255,0,.75), 0 -0.05em 0 rgba(0,0,255,.75)' }
+                        },
+                        flicker: {
+                            '0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100%': { opacity: 1 },
+                            '20%, 21.999%, 63%, 63.999%, 65%, 69.999%': { opacity: 0.4 }
+                        },
+                        radiation: {
+                            '0%, 100%': { transform: 'scaleX(1)' },
+                            '50%': { transform: 'scaleX(0.95)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            }
+            .text-shadow-neon {
+                text-shadow: 0 0 10px rgba(0,240,255,0.7), 0 0 20px rgba(0,240,255,0.5);
+            }
+            .text-shadow-accent {
+                text-shadow: 0 0 10px rgba(255, 58, 32, 0.7), 0 0 20px rgba(255, 58, 32, 0.5);
+            }
+            .bg-noise {
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E");
+            }
+            .timeline-connector {
+                content: '';
+                position: absolute;
+                left: 1.5rem;
+                top: 2rem;
+                bottom: -2rem;
+                width: 2px;
+                background: linear-gradient(to bottom, #00F0FF 0%, #FF3A20 100%);
+            }
+            .faction-card-hover {
+                transition: all 0.3s ease;
+            }
+            .faction-card-hover:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            }
+        }
+    </style>
+</head>
+<body class="bg-wasteland-dark text-wasteland-light font-wasteland bg-noise">
+    <!-- 导航栏 -->
+    <nav class="fixed w-full bg-wasteland-dark/80 backdrop-blur-sm z-50 border-b border-wasteland-primary/50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <span class="text-wasteland-neon text-xl font-bold tracking-wider mr-2">废土纪元</span>
+                <span class="text-xs bg-wasteland-accent/20 text-wasteland-accent px-2 py-1 rounded">2122</span>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <a href="#background" class="hover:text-wasteland-neon transition-colors">世界背景</a>
+                <a href="#factions" class="hover:text-wasteland-neon transition-colors">势力图鉴</a>
+                <a href="#timeline" class="hover:text-wasteland-neon transition-colors">剧情时间轴</a>
+            </div>
+            <div class="md:hidden">
+                <button id="menu-toggle" class="text-wasteland-light hover:text-wasteland-neon">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-wasteland-dark/95 backdrop-blur-md border-b border-wasteland-primary/50">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#background" class="hover:text-wasteland-neon transition-colors py-2">世界背景</a>
+                <a href="#factions" class="hover:text-wasteland-neon transition-colors py-2">势力图鉴</a>
+                <a href="#timeline" class="hover:text-wasteland-neon transition-colors py-2">剧情时间轴</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <header class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/352e97a512f54f4fbfbd4e248533a8d5~tplv-a9rns2rl98-image.image?rcl=20250831001948D1430DAA4A3280E6761B&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757175588&amp;x-signature=YyrMjSAzs6Y%2BBpEOo%2B%2B99HODmtA%3D" alt="废土世界全景" class="w-full h-full object-cover opacity-40">
+            <div class="absolute inset-0 bg-gradient-to-b from-wasteland-dark/70 via-wasteland-dark/50 to-wasteland-dark"></div>
+        </div>
+        <div class="container mx-auto px-4 z-10 text-center">
+            <h1 class="text-[clamp(2.5rem,8vw,5rem)] font-bold mb-4 animate-glitch text-wasteland-accent text-shadow-accent">
+                废土纪元
+            </h1>
+            <p class="text-[clamp(1rem,3vw,1.5rem)] mb-8 max-w-3xl mx-auto text-shadow">2070-2122 · 文明崩坏与重生的绝望史诗 · 制作人:XXXBei</p>
+            <div class="flex justify-center mb-10">
+                <div class="bg-wasteland-primary/70 backdrop-blur-sm px-6 py-3 rounded border border-wasteland-neon/30 flex items-center space-x-3">
+                    <i class="fa fa-users text-wasteland-neon"></i>
+                    <span class="text-sm md:text-base">当前幸存者数：</span>
+                    <span id="survivor-count" class="text-wasteland-neon font-bold text-lg md:text-xl">31,742</span>
+                </div>
+            </div>
+            <a href="#background" class="inline-block bg-wasteland-accent hover:bg-wasteland-accent/80 text-white font-bold py-3 px-8 rounded-sm transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-wasteland-accent/20 text-shadow">
+                进入废土世界 <i class="fa fa-arrow-down ml-2"></i>
+            </a>
+        </div>
+        <div class="absolute bottom-10 left-0 right-0 flex justify-center animate-bounce">
+            <i class="fa fa-angle-double-down text-2xl text-wasteland-light/70"></i>
+        </div>
+    </header>
+
+    <!-- 世界背景 -->
+    <section id="background" class="py-20 relative">
+        <!-- 装饰性元素 -->
+        <div class="absolute top-0 left-0 w-full h-20 bg-gradient-to-b from-wasteland-dark to-transparent z-10"></div>
+        <div class="absolute top-1/4 left-10 w-32 h-32 md:w-64 md:h-64 bg-wasteland-neon/5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-1/4 right-10 w-40 h-40 md:w-80 md:h-80 bg-wasteland-accent/5 rounded-full blur-3xl"></div>
+        
+        <div class="container mx-auto px-4 relative z-20">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-10 text-wasteland-neon text-shadow-neon border-b border-wasteland-neon/30 pb-2">
+                    <i class="fa fa-globe mr-3"></i>世界背景：核爆后的荒芜时代
+                </h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+                    <div class="lg:col-span-2">
+                        <p class="mb-6 text-lg leading-relaxed">
+                            公元2070年，人类为争夺枯竭的地球资源，爆发了最终世界大战。当第一枚核弹落在美洲大陆时，文明的崩坏已无法逆转——数周内，全球92%的城市被核辐射覆盖，70亿人口仅剩不足50万。
+                        </p>
+                        
+                        <p class="mb-6 text-lg leading-relaxed">
+                            美国成为唯一尚存大规模幸存者的区域，而哈兰市因特殊的地理屏蔽（战前地下岩层防护工程），成为全球罕见的"低辐射安全区"。但生存的希望并未带来和平：资源垄断、独裁统治、变异威胁、极端信仰在这片废土上交织，人类的存续，始终游走在毁灭边缘。
+                        </p>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded border-l-4 border-wasteland-neon mb-6">
+                            <p class="italic text-sm md:text-base">
+                                "大地在燃烧，天空被灰烬覆盖。我们曾以为哈兰是上帝的恩赐，却不知这里将成为人类最后的战场。"
+                                <span class="block mt-2 text-wasteland-light/70">— 老乔，斯巴达创始人，2081年</span>
+                            </p>
+                        </div>
+                        
+                        <p class="text-lg leading-relaxed">
+                            核爆后的世界发生了诡异的变化：动植物因辐射产生恐怖变异，极端气候成为常态，幸存的人类不仅要对抗恶劣环境，更要面对同类间的猜忌与残杀。在这片废土之上，人性的光辉与黑暗交织，谱写着文明末日的悲壮史诗。
+                        </p>
+                    </div>
+                    
+                    <!-- 世界地图 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm p-4 rounded border border-wasteland-light/10 faction-card-hover relative overflow-hidden scanline">
+                        <h3 class="extt-lg font-bold mb-4 text-wasteland-neon text-center">哈兰市地图</h3>
+                        <div class="relative w-full h-64 md:h-80 bg-wasteland-primary/50 rounded overflow-hidden">
+                            <!-- 简易地图背景 -->
+                            <div class="absolute inset-0 opacity-70" style="background-image: url('https://i.postimg.cc/vZgLCPzH/t01b2739f5c0dac8dc6.jpg')"></div>
+                            
+                            <!-- 主要地点标记 -->
+                            <div class="map-marker absolute top-1/4 left-1/3 w-4 h-4 bg-wasteland-neon rounded-full animate-pulse" title="哈兰市（安全区）">
+                                <div class="absolute -inset-1 bg-wasteland-neon rounded-full animate-ping opacity-30"></div>
+                            </div>
+                            <div class="map-marker absolute top-1/2 right-1/4 w-4 h-4 bg-wasteland-accent rounded-full animate-pulse" title="核子教总部（高辐射区）">
+                                <div class="absolute -inset-1 bg-wasteland-accent rounded-full animate-ping opacity-30"></div>
+                            </div>
+                            <div class="map-marker absolute bottom-1/3 left-1/4 w-4 h-4 bg-wasteland-faction-metro rounded-full animate-pulse" title="地铁联邦入口">
+                                <div class="absolute -inset-1 bg-wasteland-faction-metro rounded-full animate-ping opacity-30"></div>
+                            </div>
+                            
+                            <!-- 辐射带 -->
+                            <div class="absolute inset-0" style="background: radial-gradient(circle at 33% 25%, rgba(0,240,255,0.1) 0%, rgba(0,240,255,0) 25%),
+                                                     radial-gradient(circle at 75% 50%, rgba(255,58,32,0.1) 0%, rgba(255,58,32,0) 30%);"></div>
+                        </div>
+                        <div class="mt-4 text-xs text-wasteland-light/70 space-y-1">
+                            <p><span class="inline-block w-3 h-3 bg-wasteland-neon rounded-sm mr-1"></span> 低辐射安全区</p>
+                            <p><span class="inline-block w-3 h-3 bg-wasteland-accent rounded-sm mr-1"></span> 高辐射危险区</p>
+                            <p><span class="inline-block w-3 h-3 bg-wasteland-faction-metro rounded-sm mr-1"></span> 地下生存区</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 世界状态指标 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+                    <div class="bg-wasteland-primary/40 backdrop-blur-sm p-5 rounded border border-wasteland-light/10 faction-card-hover">
+                        <div class="flex items-center mb-3">
+                            <span class="text-2xl mr-3 text-wasteland-accent">🌍</span>
+                            <h3 class="font-bold">全球辐射均值</h3>
+                        </div>
+                        <p class="text-wasteland-neon font-bold">127 rads/h</p>
+                        <p class="text-sm text-wasteland-light/70">(安全阈值：≤20 rads/h)</p>
+                        <div class="mt-3 pt-3 border-t border-wasteland-light/10 text-xs">
+                            <p><i class="fa fa-arrow-up text-wasteland-accent mr-1"></i> 较上月上升3.2 rads/h</p>
+                            <p><i class="fa fa-info-circle text-wasteland-neon mr-1"></i> 东部沿海地区辐射值最高</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-wasteland-primary/40 backdrop-blur-sm p-5 rounded border border-wasteland-light/10 faction-card-hover">
+                        <div class="flex items-center mb-3">
+                            <span class="text-2xl mr-3 text-wasteland-accent">🏙️</span>
+                            <h3 class="font-bold">现存安全区</h3>
+                        </div>
+                        <p class="text-wasteland-neon font-bold">2 个</p>
+                        <p class="text-sm text-wasteland-light/70">(哈兰市(新哈兰市)→东部迁徙营)</p>
+                        <div class="mt-3 pt-3 border-t border-wasteland-light/10 text-xs">
+                            <p><i class="fa fa-arrow-down text-wasteland-accent mr-1"></i> 较2117年减少5个</p>
+                            <p><i class="fa fa-exclamation-triangle text-wasteland-accent mr-1"></i> 东部迁徙营面临水源危机</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-wasteland-primary/40 backdrop-blur-sm p-5 rounded border border-wasteland-light/10 faction-card-hover">
+                        <div class="flex items-center mb-3">
+                            <span class="text-2xl mr-3 text-wasteland-accent">⚠️</span>
+                            <h3 class="font-bold">主要威胁</h3>
+                        </div>
+                        <ul class="text-sm space-y-1">
+                            <li class="flex items-start">
+                                <i class="fa fa-circle text-xs text-wasteland-neon mt-1.5 mr-2"></i>
+                                <span>核辐射（持续扩散）</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-circle text-xs text-wasteland-accent mt-1.5 mr-2"></i>
+                                <span>变种生物（快速进化）</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-circle text-xs text-wasteland-faction-umbrella mt-1.5 mr-2"></i>
+                                <span>生化兵器（人为制造）</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-circle text-xs text-wasteland-faction-sparta mt-1.5 mr-2"></i>
+                                <span>势力冲突（资源争夺）</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 辐射计量器 -->
+                <div class="bg-wasteland-primary/30 p-6 rounded border border-wasteland-accent/30 mb-6 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500"></div>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-wasteland-accent">当前辐射指数</h3>
+                        <span id="radiation-value" class="font-mono text-wasteland-neon">78.4 rads/h</span>
+                    </div>
+                    <div class="h-4 bg-wasteland-dark/70 rounded-full overflow-hidden border border-wasteland-light/20 mb-2">
+                        <div id="radiation-bar" class="h-full bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 w-[78%] animate-radiation"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-wasteland-light/60 mb-3">
+                        <span>安全</span>
+                        <span>警戒</span>
+                        <span>危险</span>
+                    </div>
+                    <div class="mt-2 text-xs text-wasteland-light/60 bg-wasteland-accent/10 p-3 rounded">
+                        <i class="fa fa-exclamation-triangle text-wasteland-accent mr-1"></i>
+                        警告：超出安全阈值392%，暴露1小时将导致辐射病症状出现，暴露4小时以上有生命危险。建议穿戴三级或以上辐射防护服。
+                    </div>
+                </div>
+                
+                <!-- 时间线摘要 -->
+                <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                    <h3 class="text-lg font-bold mb-4 text-wasteland-neon">关键历史节点</h3>
+                    <div class="relative pl-6 before:absolute before:left-2 before:top-0 before:bottom-0 before:w-0.5 before:bg-gradient-to-b before:from-wasteland-neon before:to-wasteland-accent">
+                        <div class="mb-6 relative">
+                            <div class="absolute left-[-26px] top-0 w-5 h-5 rounded-full bg-wasteland-neon flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-wasteland-dark"></div>
+                            </div>
+                            <h4 class="font-bold text-wasteland-accent">2070年</h4>
+                            <p class="text-sm">全球核战争爆发，文明体系崩溃</p>
+                        </div>
+                        <div class="mb-6 relative">
+                            <div class="absolute left-[-26px] top-0 w-5 h-5 rounded-full bg-wasteland-neon flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-wasteland-dark"></div>
+                            </div>
+                            <h4 class="font-bold text-wasteland-accent">2071年</h4>
+                            <p class="text-sm">哈兰市被发现为低辐射区，废土联邦成立</p>
+                        </div>
+                        <div class="mb-6 relative">
+                            <div class="absolute left-[-26px] top-0 w-5 h-5 rounded-full bg-wasteland-neon flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-wasteland-dark"></div>
+                            </div>
+                            <h4 class="font-bold text-wasteland-accent">2088年</h4>
+                            <p class="text-sm">"自由日行动"成功，废土联邦独裁统治终结</p>
+                        </div>
+                        <div class="mb-6 relative">
+                            <div class="absolute left-[-26px] top-0 w-5 h-5 rounded-full bg-wasteland-neon flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-wasteland-dark"></div>
+                            </div>
+                            <h4 class="font-bold text-wasteland-accent">2101年</h4>
+                            <p class="text-sm">核子教引爆核弹，哈兰市沦为高辐射区</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute left-[-26px] top-0 w-5 h-5 rounded-full bg-wasteland-accent flex items-center justify-center animate-pulse">
+                                <div class="w-2 h-2 rounded-full bg-wasteland-dark"></div>
+                            </div>
+                            <h4 class="font-bold text-wasteland-accent">2122年</h4>
+                            <p class="text-sm">生化危机全面爆发，新哈兰市最终沦陷</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 势力图鉴 -->
+    <section id="factions" class="py-20 bg-wasteland-primary/10 relative">
+        <div class="container mx-auto px-4">
+            <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4 text-wasteland-neon text-shadow-neon text-center">
+                <i class="fa fa-shield mr-3"></i>势力图鉴
+            </h2>
+            <p class="text-center max-w-3xl mx-auto mb-12 text-wasteland-light/80">
+                废土上的生存者与掠夺者，每个势力都有其独特的生存之道与野心
+            </p>
+
+                   <!-- 新增：势力分类 -->
+<div class="mb-12 bg-wasteland-dark/50 p-6 rounded border border-wasteland-light/10">
+    <h3 class="text-xl font-bold mb-6 text-wasteland-neon text-shadow-neon">
+        <i class="fa fa-sitemap mr-2"></i>势力分类体系
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-wasteland-primary/20 p-5 rounded faction-card-hover">
+            <div class="w-12 h-12 bg-wasteland-faction-federation/50 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-university text-xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-2">体制派</h4>
+            <p class="text-sm text-wasteland-light/80">拥有明确组织结构和统治体系，控制固定领土，致力于重建社会秩序，但往往伴随严格管制</p>
+            <div class="mt-3 text-sm">
+                
+            </div>
+        </div>
+        
+        <div class="bg-wasteland-primary/20 p-5 rounded faction-card-hover">
+            <div class="w-12 h-12 bg-wasteland-faction-sparta/50 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-balance-scale text-xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-2">反抗派</h4>
+            <p class="text-sm text-wasteland-light/80">反对现有统治体系，通过地下活动或武装斗争寻求变革，组织结构松散但信念坚定</p>
+            <div class="mt-3 text-sm">
+                
+            </div>
+        </div>
+        
+        <div class="bg-wasteland-primary/20 p-5 rounded faction-card-hover">
+            <div class="w-12 h-12 bg-wasteland-faction-umbrella/50 rounded-full flex items-center justify-center mb-4">
+                <i class="fa fa-random text-xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-2">特殊势力</h4>
+            <p class="text-sm text-wasteland-light/80">不遵循传统生存模式，拥有独特理念或技术优势，目标超越简单的生存需求</p>
+            <div class="mt-3 text-sm">
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 阶段切换 -->
+            <div class="flex justify-center mb-10 flex-wrap gap-3">
+                <button class="phase-btn active px-6 py-2 bg-wasteland-faction-federation/50 hover:bg-wasteland-faction-federation/70 text-white rounded-sm transition-colors" data-phase="1">第一阶段：独裁与反抗（2071-2101）</button>
+                <button class="phase-btn px-6 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 text-white rounded-sm transition-colors" data-phase="2">第二阶段：重生与毁灭（2101-2122）</button>
+            </div>
+            
+            <!-- 第一阶段势力 -->
+            <div class="faction-phase active" data-phase="1">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 废土联邦 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-federation faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/ce88712347cf4393a4fe775a8c68d97a~tplv-a9rns2rl98-image.image?rcl=20250831072916EE876BBE17393DB1E378&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757201357&amp;x-signature=hBCTXWDV36hzMuWrur1LlsPsaiI%3D" alt="废土联邦军事基地" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">废土联邦</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-federation/30 text-xs rounded">独裁政权</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-federation/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">I</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心人口：</span><span>27.5万</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">控制区域：</span><span>哈兰市核心区</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">领袖：</span><span>前副总统沃克</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>由前美国政府集结残余军队所建立的庞大社区，拥有强大的军事力量，社区人口占世界剩余人口的 55%，有 27.5 万人口，首领是美国前副总统，主要占据地区是哈兰市，是全世界暂知唯一没有被核辐射污染的地区，拥有着雄厚的资源，但因在美国前总统带领下的废土联邦政府的独裁政策下，平民被压榨，令废土联邦民不聊生，因此出现了许多与之对立的群体和组织</span>
+                            </li></ul>
+                            <div class="mb-2">
+                                <h4 class="text-wasteland-neon text-sm font-bold mb-2">附属组织</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>• 暗影军团（由一群由雇佣兵所组成的组织，是废土联邦政府旗下的一个特种部队，专门铲除对废土联邦政府不利的目标，他们一般以全身黑色作战服的形象行动，是斯巴达的死对头）</li><li>• 黑面具（废土联邦政府针对白面具所创立的组织，由一群专业的黑客组成，专门负责调查白面具的踪迹，和白面具相反成员都佩戴黑色面具）</li><li>• 寻猎者（前身是废土联邦政府所建立的境外情报调查组织，是一群由野外生存专家所组成的组织，因意外发现了废土联邦政府的邪恶计划，于是与废土联邦政府绝裂，成为了一个独立的组织，并更名为寻猎者，帮助有心推倒废土联邦政府的人，由于被废土联邦政府通缉所以通常在境外出没，和斯巴达有紧密联系）</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 地铁联邦 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-metro faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/9MPp0s8M/20250830225651.png" alt="地铁联邦聚居地" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">地铁联邦</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-metro/30 text-xs rounded">松散联盟</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-metro/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">II</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心人口：</span><span>8万</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">控制区域：</span><span>地下地铁网络</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">组织形式：</span><span>无统一领袖</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>是在核辐射污染下逃避到地铁的幸存者所建立的社区，占世界剩余人口 16%，有 8 万人口，因为当初建立地铁时，也将它设立成了一个地下避难所，有此有许多可以容纳人口的地方，地铁联邦概括范围长，延伸到哈兰市附近的城市，虽然地下比地上安全，但因有许多的变异生物喜欢在地下出没，因此也十分危险，地铁联邦不像废土联邦，它没有固定的首领，它是由各个地铁站的群体所建立的社区，但因不是一个统一体，因此有个别的地铁站群体有不少的敌对行为</span></li>
+                            </ul>
+                            <div class="mb-2">
+                                <h4 class="text-wasteland-neon text-sm font-bold mb-2">主要派系</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>• 激进者（不满在地铁里居住，但因为地上辐射值过高的问题而别无选择，因此妄想侵占废土联邦，经常会对废土联邦发动小规模袭击）</li><li>• 暴动者(由一群穷凶恶极的社会人士和黑帮成员组成，以暴力手段闻名，经常抢夺地铁联邦平民的资源）</li><li>• 闯荡者（喜欢自由的一群人，虽然居住在地下，但不甘于长时间在黑暗的地下生活，经常会到地上进行探险和寻找物资）</li><li>• 行尸者（非常恐惧地上的核辐射，很长时间都没有上过地面，由于长时间在地下生活，导致身体严重缺乏营养，皮肤呈现出惨白色，像僵尸一样</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 斯巴达 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-sparta faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/0ymJ9DH5/20250830225715.png" alt="斯巴达反抗组织" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">斯巴达</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-sparta/30 text-xs rounded">地下反抗组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-sparta/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">III</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心人口：</span><span>未知（隐蔽）</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">活动区域：</span><span>废土联邦内部</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">领袖：</span><span>老乔</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>是存在于废土联邦之中的一个地下组织，主要目的是推翻废土联邦政府的独裁政权，建立一个人人平等的废土联邦，其成员多数是不同职业的中低层平民，他们潜伏在社区的每一个角落，成员分布比较分散且擅长隐蔽，难以追踪和抓捕，是废土联邦政府的眼中钉</span></li>
+                            </ul>
+                            <div class="p-3 bg-wasteland-faction-sparta/10 rounded text-sm">
+                                <strong class="text-wasteland-accent">特点：</strong>擅长伪装与信息传递
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 白面具 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-whitemask faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/VLtNt19D/20250830225707.png" alt="白面具科研组织" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">白面具</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-whitemask/30 text-xs rounded text-wasteland-dark">科技复兴组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-whitemask/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold text-wasteland-dark">IV</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心成员：</span><span>前顶尖科学家</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心资源：</span><span>科研资料、移动实验室</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">目标：</span><span>科技修复生态</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>是一群科学家和科研人员所建立的一个组织，拥有前世界最顶尖的科技器械和科研资料，试图利用这些资源重新复兴前世界的高度文明，因掌握了前世界的高等科技，被废土联邦政府追踪并试图占为己有，因此为避免身份暴露，成员在行动时会带上白色面具</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 核子教 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-nuclear faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/ht6W17Sm/20250830225655.png" alt="核子教极端组织" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">核子教</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-nuclear/30 text-xs rounded">极端信仰组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-nuclear/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">V</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心人口：</span><span>数千人（底层民众）</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">控制区域：</span><span>东部核武器发射场</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">信仰：</span><span>核武器"净化苦难"</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>是一个对核武器极度崇拜的组织，他们多数是生活在前世界最底层的人们，饱受社会的摧残，因此他们认为核武器可以扫除世间的一切苦难，重新创建一个美好的新世界，他们的主要聚集地是在核武器发射场，据说他们还藏匿着核武器，妄想摧毁人类最大的聚集地废土联邦</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 变种人 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-raider faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/85cdcfd4bd054bd3a3b1f446fbb29532~tplv-a9rns2rl98-image.image?rcl=202508310749154104D5098755EA9D4982&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757202555&amp;x-signature=shlnrjcbwE0Mkygp9NipmFE%2FR50%3D" alt="变种人群体" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">变种人</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-raider/30 text-xs rounded">辐射变异群体</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-raider/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">VI</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">形成原因：</span><span>长期高辐射暴露</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">活动区域：</span><span>哈兰市外高辐射废土</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">心态：</span><span>憎恨未变异人类</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>是一群长时间生活在受核辐射影响地区的人群，他们在核辐射影响下身体上生长出了不同寻常的肉体变异，因此被称为变种人，他们憎恨所有没有受到过核辐射影响而变异的人类，会无差别攻击人类</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 智械教 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-machine faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/4425ea10d87a4553a64e9e84bc50db18~tplv-a9rns2rl98-image.image?rcl=202508310044464ECBB84E137EDB40EFD0&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757177087&amp;x-signature=I6HeTsqeLrFjX1dQGsL1Rmq5UK0%3D" alt="智械教机械组织" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">智械教</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-machine/30 text-xs rounded">机械崇拜组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-machine/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">VII</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">信仰：</span><span>机械改造是进化方向</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">活动区域：</span><span>北部工业废墟</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">手段：</span><span>远程操控机器人</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>由一群机械工程师和相关人员所创立的一个组织，根据点是一座废弃避难所，成员因害怕会受到外面世界辐射的影响，不敢贸然外出，为了补给生活资源，他们制作出了可远程操控的机器人，到外面寻找资源，意外发现了哈兰市的辐射值极低而且有人类在此地生活，于是产生了霸占哈兰市的念头，制作出了用于作战的战斗型机器人，为入侵哈兰市做准备</span></li>
+                            </ul>
+                        </div>
+                   </div>   
+                  
+                      <!-- 青铜树 -->
+                      <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-cult faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/s2GGD8fh/20250830233748.png" alt="青铜树邪教" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">青铜树</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-cult/30 text-xs rounded">食人邪教</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-cult/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">VIII</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">教义：</span><span>食人可获得力量</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">活动区域：</span><span>废土联邦内部</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">特点：</span><span>极度残忍，伪装性强</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>是一个在前世界就存在的邪教组织，潜伏在废土联邦之中，由于在核辐射的影响下导致食物资源严重缺乏，因此教徒们产生了食人的欲望，他们会在深夜里随机绑架无辜的平民捉回去当作供奉品，被他们当成供奉品的平民最后会变成他们的盘中餐</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                  
+                       <!-- 拾荒者部落 -->
+                      <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-cult faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/2ydL4BgF/20250830225625.png" alt="拾荒者部落" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">拾荒者部落</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-cult/30 text-xs rounded">暴徒组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-cult/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">IX</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">主义：</span><span>弱肉强食</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">活动区域：</span><span>废土联邦边境</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">特点：</span><span>暴力，蛮横无理</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>是由一群暴徒所创立的组织，主要聚集地是在废土联邦边境的一个化学工厂，因为工厂有不少的核泄漏，废土联邦放弃了那里，然后暴徒们占据了工厂，成立了拾荒者部落，他们生性残暴，通常以烧杀抢夺为乐趣
+                             </span></li></ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 锻铁兄弟会 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-nuclear faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/D07w3pYL/20250830225659.png" alt="锻铁兄弟会" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">锻铁兄弟会</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-nuclear/30 text-xs rounded">援助组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-nuclear/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">X</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">理念：</span><span>帮助他人</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">活动区域：</span><span>哈兰市以外地区</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">特点：</span><span>热心，乐善好施</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>由一班消防员和建筑工人创建的组织，擅长使用钢铁制作武器和装备，热衷于帮助他人，主要在哈兰市以外的安全区活动，在发现了哈兰市之后派遣部分成员到哈兰市协助建设</span></li>
+                            </ul>
+                        </div>
+                    </div> 
+                  
+                    <!-- 毁灭者联盟 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-sparta faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://i.postimg.cc/SxHQxxvy/3.png" alt="毁灭者联盟" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">毁灭者联盟</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-sparta/30 text-xs rounded">恶势力联合组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-sparta/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">XI</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">形成原因：</span><span>各自被打败后选择联手</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">活动区域：</span><span>哈兰市地区</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">目标：</span><span>占领哈兰市</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>由残余黑暗势力暗影军团和智械教以及邪恶变种人联合组成的组织，目标是重新占据哈兰市，虽然是因目标一致而组成的组织，但成员各方心怀鬼胎，都打算事成之后独占哈兰市，后因内部分裂而遭到灭亡</span></li>
+                            </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 第二阶段势力 -->
+            <div class="faction-phase hidden" data-phase="2">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 新哈兰市 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-neon faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/d715b3dac766406c98af31c593f87f53~tplv-a9rns2rl98-image.image?rcl=202508310046099BD786A8A97A3A95D2E7&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757177169&amp;x-signature=6SBOtC%2FsCjhTaVuYPTB0d8mRoWE%3D" alt="新哈兰市" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">新哈兰市</h3>
+                                <span class="px-2 py-1 bg-wasteland-neon/30 text-xs rounded">重建聚居地</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-neon/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold text-wasteland-dark">I</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">建立时间：</span><span>2111年（哈兰核爆后）</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心人口：</span><span>5万（2117年峰值）</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">建立者：</span><span>小鳍（前斯巴达成员）</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>在哈兰市被核子教摧毁的十年之后，经勘察人员发现，哈兰市部分地区辐射量已经降到安全指数，于是陆续有幸存者回到了哈兰市居住，并且有更多外来幸存者来到了这个地方，幸存者们将这里改名为新哈兰市，意味着这座城市的新生，在双头蛇法庭统治期间命名为新乌托邦</span></li>
+                            </ul>
+                            <div class="mb-2">
+                                <h4 class="text-wasteland-neon text-sm font-bold mb-2">衍生组织</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>• 守望者（由旧哈兰市幸存者和斯巴达剩余成员以及少部分变种人组建而成，目的是恢复人类秩序，重建新哈兰市）</li><li>• 不义联盟（由暗影军团残党和地铁联邦暴动者残党以及周边废土掠夺者组建而成的组织，目的是霸占新哈兰市）</li><li>• 救世军（来自其他地区的幸存者部队，表面好心帮助他人，保持中立，实质暗藏心机，打算消灭其他组织）</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 天堂伞公司 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-umbrella faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/680f9239204748dd9d7eac9bc3eaedfe~tplv-a9rns2rl98-image.image?rcl=2025083100473447A6BE474B7B558C8517&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757177255&amp;x-signature=vf6WqjG%2Fi4HRB%2FNtPnkmmL1kNUI%3D" alt="天堂伞公司" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">天堂伞公司</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-umbrella/30 text-xs rounded">生化科技企业</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-umbrella/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">II</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">战前身份：</span><span>全球顶尖生物基因公司</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">隐藏地点：</span><span>哈兰市地下研究所</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">研究：</span><span>变种人基因与人类融合</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>在前世界是一家生物基因研究公司，在核武器战争爆发前躲避到了地下研究所，核战争后发现了变种人的特别之处，开始研究将变种人基因和人类融合后进化而成的生化人，在得到最强变种人终结者的细胞基因后生化技术获得了突破，研发出了暴君病毒，打算发动生化战争占领新哈兰市将其作为新据点</span></li>
+                            </ul>
+                            <div class="mb-2">
+                                <h4 class="text-wasteland-neon text-sm font-bold mb-2">生化部队</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>• 暴君部队（利用最强变种人 “终结者” 的基因细胞批量生产出的生化人，是将人类和变种人基因融合后的产物，战斗力强大，一共有四代）</li><li>• 暴虐者部队（暴君的升级变体版，外表更加狰狞，战斗力更加强大，但更容易失控）</li><li>• 双头蛇法庭（在占领新哈兰市后天堂伞公司与救世军合作共同管理以新哈兰市为据点的 “新乌托邦” 而创立的组织，后被天堂伞公司领导者废除）</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 新秩序政府 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-neworder faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/081a343edbdb4cceb63739ab0456c8a5~tplv-a9rns2rl98-image.image?rcl=202508310128220C7D33C5F5F74B06E930&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757179702&amp;x-signature=AsF5hopweY%2FXyyuDgOtWUEcTUAk%3D" alt="新秩序政府" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">新秩序政府</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-neworder/30 text-xs rounded">军事政权</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-neworder/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">III</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">核心成员：</span><span>前海军陆战队残部</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">出现时间：</span><span>2119年（追踪生化信号）</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">初期目标：</span><span>摧毁天堂伞，重建秩序</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">初期目标：</span><span>由前美国军队残余士兵和军官创立的组织，成员前身大多数为海军陆战队成员，拥有优秀的作战经验和精良的军事武器装备，在核战争爆发时到海外作战，核战后回到美国，在美国各地寻找幸存者，发现了新哈兰市的存在并试图摧毁天堂伞公司，之后因内部成员理念不同而遭到解散</span></li>
+                            </ul>
+                            <div class="mb-2">
+                                <h4 class="text-wasteland-neon text-sm font-bold mb-2">分裂派系</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>• 西哈兰政府（因新秩序政府内部理念不合而分裂出来的保守派所建立的组织，主张稳步发展）</li><li>• 东哈兰政府（因新秩序政府内部理念不合而分裂出来的前进派所建立的组织，主张向外发展）</li><li>• 希望阵线（由于新哈兰市被天堂伞公司残党袭击，西哈兰政府因领导人战死而消亡，东哈兰残党和西哈兰残党共同组建用于对抗天堂伞公司残党的团队）</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 新地铁联邦 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-metro faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/b6dc1365dd3847c58040b9bdf913d561~tplv-a9rns2rl98-image.image?rcl=20250831010131A205695FA52999F98302&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757178092&amp;x-signature=sQRHRP967j6otCfbaqus%2B4oj12c%3D" alt="新地铁联邦" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">新地铁联邦</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-metro/30 text-xs rounded">地下幸存者据点</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-metro/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">IV</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">建立基础：</span><span>旧地铁网络重建</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">改进：</span><span>加固防线、地下种植</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">作用：</span><span>2118年接纳新哈兰残部</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>在哈兰市被核弹摧毁后由少量哈兰市幸存者回到地铁建立的幸存者据点，近年来，他们吸纳了周边多个小型避难所的幸存者，加固了隧道防线，拓展了地下种植区，还修复了部分旧时代的通讯设备，比早年规模更大、体系更完善</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 反乌托邦联盟 -->
+                    <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-t-4 border-wasteland-faction-sparta faction-card-hover">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/1eafb677f555452a9a05db0eaace3df2~tplv-a9rns2rl98-image.image?rcl=202508310055347042EDAE0AD880EF30D0&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757177735&amp;x-signature=%2BVJEaFuMvuoJ9iq7%2BgArpc%2F5Kys%3D" alt="反乌托邦联盟" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-wasteland-dark to-transparent"></div>
+                        </div>
+                        <div class="p-5 border-b border-wasteland-light/10">
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-xl font-bold text-wasteland-neon">反乌托邦联盟</h3>
+                                <span class="px-2 py-1 bg-wasteland-faction-sparta/30 text-xs rounded">反抗组织</span>
+                            </div>
+                            <div class="flex items-center justify-center w-16 h-16 bg-wasteland-faction-sparta/70 rounded-full mb-4 mx-auto">
+                                <span class="text-2xl font-bold">V</span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <ul class="space-y-2 mb-5">
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">成员：</span><span>守望者残部+地铁成员</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">目标：</span><span>推翻双头蛇法庭</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70">结局：</span><span>2119年被四代暴君击溃</span></li>
+                                <li class="flex"><span class="w-24 text-wasteland-light/70"></span><span>由守望者幸存成员以及新地铁联邦成员组建而成的组织，目的是消灭双头蛇法庭，重新夺回新哈兰市</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+    </section>
+          
+ 
+<!-- 此处为原有势力卡片展示区域，保持不变 -->
+
+<!-- 新增：势力能力对比图 -->
+<!-- 支持单势力查看的能力雷达图 -->
+<div class="mt-16 mb-16 p-6 border" style="background-color: #1a1a1a; border: 1px solid #333; border-radius: 8px;">
+    <h3 class="text-xl font-bold mb-6" style="color: #00F0FF; text-shadow: 0 0 5px #00F0FF; text-align: center;">
+        <i class="fa fa-bar-chart mr-2"></i>势力能力雷达图
+    </h3>
+    
+    <!-- 势力选择控件 -->
+    <div style="margin-bottom: 20px; text-align: center;">
+        <label style="color: #ccc; margin-right: 10px;">选择势力：</label>
+        <select id="faction-selector" style="background-color: #333; color: white; border: 1px solid #00F0FF; padding: 5px 8px; border-radius: 4px;">
+            <option value="all">显示所有势力</option>
+            <!-- 选项将通过JS动态填充 -->
+        </select>
+    </div>
+    
+    <!-- 雷达图容器 -->
+    <div class="w-full" style="height: 750px; position: relative; border: 1px dashed #444; padding: 20px;">
+        <svg width="100%" height="100%" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg" id="radar-chart">
+            <!-- 基础样式 -->
+            <style>
+                #radar-chart .axis { stroke: #666; stroke-width: 1; }
+                #radar-chart .grid { stroke: #444; stroke-width: 0.5; }
+                #radar-chart .dimension-label { fill: #ccc; font-family: Arial, sans-serif; font-size: 13px; font-weight: 500; }
+                #radar-chart .faction { transition: all 0.3s; opacity: 0.8; }
+                #radar-chart .faction:hover { opacity: 1; stroke-width: 3; }
+                #radar-chart .faction.active { opacity: 1; stroke-width: 3; }
+                #radar-chart .faction.inactive { opacity: 0.1; }
+                #radar-chart .tooltip-bg { fill: #111; stroke: #00F0FF; rx: 4; ry: 4; }
+                #radar-chart .tooltip-text { fill: #fff; font-size: 11px; }
+                #radar-chart .legend-title { fill: #00F0FF; font-weight: bold; font-size: 14px; margin-bottom: 12px; }
+                #radar-chart .legend-item { fill: #ccc; font-size: 12px; line-height: 1.6; }
+                #radar-chart .value-label { fill: #00F0FF; font-size: 11px; font-weight: bold; }
+            </style>
+            
+            <!-- 所有势力渐变定义 -->
+            <defs>
+                <linearGradient id="fed-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1E293B" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#1E293B" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="metro-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3F6212" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#3F6212" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="sparta-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#DC2626" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#DC2626" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="whitemask-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F3F4F6" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#F3F4F6" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="nuclear-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="mutant-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#7F1D1D" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#7F1D1D" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="machine-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#64748B" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#64748B" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="cult-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8B4513" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#8B4513" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="raider-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#7F1D1D" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#7F1D1D" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="iron-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="destroy-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#DC2626" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#DC2626" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="newharlan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#00F0FF" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="umbrella-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.2"></stop>
+                </linearGradient>
+                <linearGradient id="neworder-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.5"></stop>
+                    <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.2"></stop>
+                </linearGradient>
+            </defs>
+            
+            <!-- 雷达图主体 -->
+            <g transform="translate(380, 350)">
+                <!-- 基础网格 -->
+                <circle cx="0" cy="0" r="35" class="grid"></circle>
+                <circle cx="0" cy="0" r="70" class="grid"></circle>
+                <circle cx="0" cy="0" r="105" class="grid"></circle>
+                <circle cx="0" cy="0" r="140" class="grid"></circle>
+                <circle cx="0" cy="0" r="175" class="grid"></circle>
+                
+                <!-- 轴线 -->
+                <line x1="0" y1="0" x2="175" y2="0" class="axis"></line>
+                <line x1="0" y1="0" x2="87.5" y2="-151.5" class="axis"></line>
+                <line x1="0" y1="0" x2="-87.5" y2="-151.5" class="axis"></line>
+                <line x1="0" y1="0" x2="-175" y2="0" class="axis"></line>
+                <line x1="0" y1="0" x2="-87.5" y2="151.5" class="axis"></line>
+                <line x1="0" y1="0" x2="87.5" y2="151.5" class="axis"></line>
+                
+                <!-- 轴标签 -->
+                <text x="195" y="5" class="dimension-label">军事力量</text>
+                <text x="100" y="-180" class="dimension-label" text-anchor="middle">科技水平</text>
+                <text x="-100" y="-180" class="dimension-label" text-anchor="middle">资源控制</text>
+                <text x="-195" y="5" class="dimension-label" text-anchor="end">领土范围</text>
+                <text x="-100" y="200" class="dimension-label" text-anchor="middle">民众支持</text>
+                <text x="100" y="200" class="dimension-label" text-anchor="middle">生存能力</text>
+                
+                <!-- 势力多边形将通过JS动态生成 -->
+                <g id="faction-polygons"></g>
+                
+                <!-- 能力值标签组 -->
+                <g id="value-labels"></g>
+                
+                <!-- 提示框 -->
+                <g id="tooltip" visibility="hidden">
+                    <rect width="160" height="140" class="tooltip-bg"></rect>
+                    <text id="tooltip-name" x="10" y="20" class="tooltip-text font-bold"></text>
+                    <text id="tooltip-military" x="10" y="40" class="tooltip-text"></text>
+                    <text id="tooltip-tech" x="10" y="60" class="tooltip-text"></text>
+                    <text id="tooltip-resource" x="10" y="80" class="tooltip-text"></text>
+                    <text id="tooltip-territory" x="10" y="100" class="tooltip-text"></text>
+                    <text id="tooltip-support" x="10" y="120" class="tooltip-text"></text>
+                    <text id="tooltip-survival" x="10" y="140" class="tooltip-text"></text>
+                </g>
+            </g>
+
+                      
+            <!-- 图例 -->
+            <g id="legend" transform="translate(690, 100)">
+                <text x="0" y="0" class="legend-title">第一阶段势力</text>
+                
+                <!-- 第一列 -->
+                <g transform="translate(0, 25)">
+                    <rect x="0" y="0" width="12" height="8" fill="url(#fed-grad)" stroke="#1E293B"></rect>
+                    <text x="20" y="7" class="legend-item">废土联邦</text>
+                    
+                    <rect x="0" y="25" width="12" height="8" fill="url(#metro-grad)" stroke="#3F6212"></rect>
+                    <text x="20" y="32" class="legend-item">地铁联邦</text>
+                    
+                    <rect x="0" y="50" width="12" height="8" fill="url(#sparta-grad)" stroke="#DC2626"></rect>
+                    <text x="20" y="57" class="legend-item">斯巴达</text>
+                    
+                    <rect x="0" y="75" width="12" height="8" fill="url(#whitemask-grad)" stroke="#F3F4F6"></rect>
+                    <text x="20" y="82" class="legend-item">白面具</text>
+                    
+                    <rect x="0" y="100" width="12" height="8" fill="url(#nuclear-grad)" stroke="#F59E0B"></rect>
+                    <text x="20" y="107" class="legend-item">核子教</text>
+                </g>
+                
+                <!-- 第二列 -->
+                <g transform="translate(130, 25)">
+                    <rect x="0" y="0" width="12" height="8" fill="url(#mutant-grad)" stroke="#7F1D1D"></rect>
+                    <text x="20" y="7" class="legend-item">变种人</text>
+                    
+                    <rect x="0" y="25" width="12" height="8" fill="url(#machine-grad)" stroke="#64748B"></rect>
+                    <text x="20" y="32" class="legend-item">智械教</text>
+                    
+                    <rect x="0" y="50" width="12" height="8" fill="url(#cult-grad)" stroke="#8B4513"></rect>
+                    <text x="20" y="57" class="legend-item">青铜树</text>
+                    
+                    <rect x="0" y="75" width="12" height="8" fill="url(#raider-grad)" stroke="#7F1D1D"></rect>
+                    <text x="20" y="82" class="legend-item">拾荒者部落</text>
+                    
+                    <rect x="0" y="100" width="12" height="8" fill="url(#iron-grad)" stroke="#F59E0B"></rect>
+                    <text x="20" y="107" class="legend-item">锻铁兄弟会</text>
+                    
+                    <rect x="0" y="125" width="12" height="8" fill="url(#destroy-grad)" stroke="#DC2626"></rect>
+                    <text x="20" y="132" class="legend-item">毁灭者联盟</text>
+                </g>
+                
+                <!-- 第二阶段势力 -->
+                <text x="0" y="190" class="legend-title">第二阶段势力</text>
+                <g transform="translate(0, 205)">
+                    <rect x="0" y="0" width="12" height="8" fill="url(#newharlan-grad)" stroke="#00F0FF"></rect>
+                    <text x="20" y="7" class="legend-item">新哈兰市</text>
+                    
+                    <rect x="0" y="25" width="12" height="8" fill="url(#umbrella-grad)" stroke="#7C3AED"></rect>
+                    <text x="20" y="32" class="legend-item">天堂伞公司</text>
+                    
+                    <rect x="0" y="50" width="12" height="8" fill="url(#neworder-grad)" stroke="#0EA5E9"></rect>
+                    <text x="20" y="57" class="legend-item">新秩序政府</text>
+                    
+                    <rect x="0" y="75" width="12" height="8" fill="url(#metro-grad)" stroke="#3F6212" stroke-dasharray="3,2"></rect>
+                    <text x="20" y="82" class="legend-item">新地铁联邦</text>
+                    
+                    <rect x="0" y="100" width="12" height="8" fill="url(#sparta-grad)" stroke="#DC2626" stroke-dasharray="3,2"></rect>
+                    <text x="20" y="107" class="legend-item">反乌托邦联盟</text>
+                </g>
+            </g>
+        </svg>
+    </div>
+    
+    <script>
+        // 所有势力数据（在此处修改能力值）
+        const factionData = {
+            "federation": { 
+                name: "废土联邦", 
+                military: 85, 
+                tech: 73, 
+                resource: 82,
+                territory: 80,
+                support: 20,
+                survival: 85,
+                gradient: "fed-grad",
+                stroke: "#1E293B"
+            },
+            "metro": { 
+                name: "地铁联邦", 
+                military: 56, 
+                tech: 32, 
+                resource: 50,
+                territory: 52,
+                support: 58,
+                survival: 63,
+                gradient: "metro-grad",
+                stroke: "#3F6212"
+            },
+            "sparta": { 
+                name: "斯巴达", 
+                military: 55, 
+                tech: 40, 
+                resource: 32,
+                territory: 28,
+                support: 90,
+                survival: 85,
+                gradient: "sparta-grad",
+                stroke: "#DC2626"
+            },
+            "whitemask": { 
+                name: "白面具", 
+                military: 35, 
+                tech: 90, 
+                resource: 46,
+                territory: 30,
+                support: 85,
+                survival: 65,
+                gradient: "whitemask-grad",
+                stroke: "#F3F4F6"
+            },
+            "nuclear": { 
+                name: "核子教", 
+                military: 45, 
+                tech: 80, 
+                resource: 28,
+                territory: 20,
+                support: 18,
+                survival: 45,
+                gradient: "nuclear-grad",
+                stroke: "#F59E0B"
+            },
+            "mutant": { 
+                name: "变种人", 
+                military: 85, 
+                tech: 10, 
+                resource: 20,
+                territory: 22,
+                support: 10,
+                survival: 95,
+                gradient: "mutant-grad",
+                stroke: "#7F1D1D"
+            },
+            "machine": { 
+                name: "智械教", 
+                military: 70, 
+                tech: 86, 
+                resource: 55,
+                territory: 40,
+                support: 20,
+                survival: 50,
+                gradient: "machine-grad",
+                stroke: "#64748B"
+            },
+            "cult": { 
+                name: "青铜树", 
+                military: 35, 
+                tech: 15, 
+                resource: 25,
+                territory: 20,
+                support: 20,
+                survival: 65,
+                gradient: "cult-grad",
+                stroke: "#8B4513"
+            },
+            "raider": { 
+                name: "拾荒者部落", 
+                military: 50, 
+                tech: 20, 
+                resource: 30,
+                territory: 42,
+                support: 36,
+                survival: 75,
+                gradient: "raider-grad",
+                stroke: "#7F1D1D"
+            },
+            "iron": { 
+                name: "锻铁兄弟会", 
+                military: 58, 
+                tech: 46, 
+                resource: 55,
+                territory: 30,
+                support: 85,
+                survival: 73,
+                gradient: "iron-grad",
+                stroke: "#F59E0B"
+            },
+            "destroy": { 
+                name: "毁灭者联盟", 
+                military: 90, 
+                tech: 76, 
+                resource: 73,
+                territory: 85,
+                support: 17,
+                survival: 80,
+                gradient: "destroy-grad",
+                stroke: "#DC2626"
+            },
+            "newharlan": { 
+                name: "新哈兰市", 
+                military: 73, 
+                tech: 70, 
+                resource: 62,
+                territory: 70,
+                support: 95,
+                survival: 86,
+                gradient: "newharlan-grad",
+                stroke: "#00F0FF"
+            },
+            "umbrella": { 
+                name: "天堂伞公司", 
+                military: 95, 
+                tech: 98, 
+                resource: 86,
+                territory: 85,
+                support: 15,
+                survival: 90,
+                gradient: "umbrella-grad",
+                stroke: "#7C3AED"
+            },
+            "neworder": { 
+                name: "新秩序政府", 
+                military: 85, 
+                tech: 75, 
+                resource: 65,
+                territory: 80,
+                support: 65,
+                survival: 85,
+                gradient: "neworder-grad",
+                stroke: "#0EA5E9"
+            },
+            "newmetro": { 
+                name: "新地铁联邦", 
+                military: 62, 
+                tech: 45, 
+                resource: 65,
+                territory: 50,
+                support: 85,
+                survival: 83,
+                gradient: "metro-grad",
+                stroke: "#3F6212",
+                strokeDasharray: "3,2"
+            },
+            "antiutopia": { 
+                name: "反乌托邦联盟", 
+                military: 82, 
+                tech: 76, 
+                resource: 78,
+                territory: 65,
+                support: 86,
+                survival: 88,
+                gradient: "sparta-grad",
+                stroke: "#DC2626",
+                strokeDasharray: "3,2"
+            }
+        };
+
+        // 维度配置（角度计算）
+        const dimensions = [
+            { name: "军事力量", angle: 0, valueKey: "military" },          // 0度
+            { name: "科技水平", angle: Math.PI / 3, valueKey: "tech" },      // 60度
+            { name: "资源控制", angle: 2 * Math.PI / 3, valueKey: "resource" }, // 120度
+            { name: "领土范围", angle: Math.PI, valueKey: "territory" },      // 180度
+            { name: "民众支持", angle: 4 * Math.PI / 3, valueKey: "support" }, // 240度
+            { name: "生存能力", angle: 5 * Math.PI / 3, valueKey: "survival" }  // 300度
+        ];
+
+        // 当前选中的势力
+        let selectedFaction = "all";
+
+        // 初始化函数
+        function initRadarChart() {
+            // 填充势力选择下拉框
+            populateFactionSelector();
+            
+            // 绘制所有势力多边形
+            renderAllFactions();
+            
+            // 绑定事件
+            bindEvents();
+            
+            // 响应式布局调整
+            adjustLegend();
+            window.addEventListener('resize', adjustLegend);
+        }
+
+        // 填充势力选择下拉框
+        function populateFactionSelector() {
+            const selector = document.getElementById('faction-selector');
+            
+            // 遍历所有势力添加到下拉框
+            for (const key in factionData) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = factionData[key].name;
+                selector.appendChild(option);
+            }
+        }
+
+        // 根据数据绘制所有势力多边形
+        function renderAllFactions() {
+            const container = document.getElementById('faction-polygons');
+            // 清空现有多边形
+            container.innerHTML = '';
+            
+            // 为每个势力创建多边形
+            for (const key in factionData) {
+                const faction = factionData[key];
+                const points = calculatePolygonPoints(faction);
+                
+                const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+                polygon.setAttribute('class', `faction ${selectedFaction === "all" ? "" : (selectedFaction === key ? "active" : "inactive")}`);
+                polygon.setAttribute('points', points);
+                polygon.setAttribute('fill', `url(#${faction.gradient})`);
+                polygon.setAttribute('stroke', faction.stroke);
+                polygon.setAttribute('stroke-width', selectedFaction === key ? "3" : "2");
+                polygon.setAttribute('data-faction', key);
+                
+                if (faction.strokeDasharray) {
+                    polygon.setAttribute('stroke-dasharray', faction.strokeDasharray);
+                }
+                
+                // 控制显示状态
+                if (selectedFaction !== "all" && selectedFaction !== key) {
+                    polygon.style.display = "none";
+                } else {
+                    polygon.style.display = "block";
+                }
+                
+                container.appendChild(polygon);
+            }
+            
+            // 渲染能力值标签
+            renderValueLabels();
+            
+            // 绑定多边形交互事件
+            bindPolygonEvents();
+        }
+
+        // 渲染能力值标签
+        function renderValueLabels() {
+            const container = document.getElementById('value-labels');
+            container.innerHTML = '';
+            
+            // 如果选择了单个势力，才显示其能力值标签
+            if (selectedFaction !== "all" && factionData[selectedFaction]) {
+                const faction = factionData[selectedFaction];
+                const maxValue = 100;
+                const radius = 175;
+                
+                dimensions.forEach(dimension => {
+                    const value = faction[dimension.valueKey];
+                    const ratio = value / maxValue;
+                    // 计算坐标（极坐标转笛卡尔坐标）
+                    const x = radius * ratio * Math.cos(dimension.angle);
+                    const y = -radius * ratio * Math.sin(dimension.angle);
+                    
+                    // 创建标签
+                    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    label.setAttribute('class', 'value-label');
+                    label.setAttribute('x', x);
+                    label.setAttribute('y', y);
+                    label.setAttribute('text-anchor', 'middle');
+                    label.setAttribute('dy', '0.3em');
+                    label.textContent = value;
+                    
+                    container.appendChild(label);
+                });
+            }
+        }
+
+        // 计算多边形顶点坐标
+        function calculatePolygonPoints(faction) {
+            const maxValue = 100;  // 最大值
+            const radius = 175;    // 雷达图半径
+            const points = [];
+            
+            // 按维度顺序计算每个点的坐标
+            points.push(calculatePoint(faction.military, dimensions[0].angle, maxValue, radius));
+            points.push(calculatePoint(faction.tech, dimensions[1].angle, maxValue, radius));
+            points.push(calculatePoint(faction.resource, dimensions[2].angle, maxValue, radius));
+            points.push(calculatePoint(faction.territory, dimensions[3].angle, maxValue, radius));
+            points.push(calculatePoint(faction.support, dimensions[4].angle, maxValue, radius));
+            points.push(calculatePoint(faction.survival, dimensions[5].angle, maxValue, radius));
+            
+            return points.join(' ');
+        }
+
+        // 计算单个点的坐标
+        function calculatePoint(value, angle, maxValue, radius) {
+            // 计算比例
+            const ratio = value / maxValue;
+            // 计算坐标（极坐标转笛卡尔坐标）
+            const x = radius * ratio * Math.cos(angle);
+            const y = -radius * ratio * Math.sin(angle);  // 负号因为SVG的Y轴向下为正
+            
+            return `${x},${y}`;
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 势力选择变化事件
+            document.getElementById('faction-selector').addEventListener('change', function(e) {
+                selectedFaction = e.target.value;
+                renderAllFactions();
+            });
+        }
+
+        // 绑定多边形交互事件
+        function bindPolygonEvents() {
+            const svg = document.getElementById('radar-chart');
+            const tooltip = document.getElementById('tooltip');
+            const factions = svg.querySelectorAll('.faction');
+            
+            factions.forEach(poly => {
+                const key = poly.getAttribute('data-faction');
+                const info = factionData[key];
+                
+                if (!info) return;
+                
+                // 鼠标进入
+                poly.addEventListener('mouseenter', (e) => {
+                    document.getElementById('tooltip-name').textContent = info.name;
+                    document.getElementById('tooltip-military').textContent = `军事: ${info.military}`;
+                    document.getElementById('tooltip-tech').textContent = `科技: ${info.tech}`;
+                    document.getElementById('tooltip-resource').textContent = `资源: ${info.resource}`;
+                    document.getElementById('tooltip-territory').textContent = `领土: ${info.territory}`;
+                    document.getElementById('tooltip-support').textContent = `支持: ${info.support}`;
+                    document.getElementById('tooltip-survival').textContent = `生存: ${info.survival}`;
+                    
+                    // 计算提示框位置
+                    const rect = svg.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    // 防止提示框超出边界
+                    let tooltipX = x + 10;
+                    let tooltipY = y - 70;
+                    
+                    if (tooltipX + 160 > rect.width) tooltipX = x - 170;
+                    if (tooltipY < 0) tooltipY = y + 10;
+                    
+                    tooltip.setAttribute('transform', `translate(${tooltipX - 380}, ${tooltipY - 350})`);
+                    tooltip.setAttribute('visibility', 'visible');
+                    
+                    // 如果是显示所有模式，悬停时突出显示当前势力
+                    if (selectedFaction === "all") {
+                        poly.setAttribute('stroke-width', '3');
+                        poly.setAttribute('opacity', '1');
+                    }
+                });
+                
+                // 鼠标离开
+                poly.addEventListener('mouseleave', () => {
+                    tooltip.setAttribute('visibility', 'hidden');
+                    
+                    // 如果是显示所有模式，恢复正常样式
+                    if (selectedFaction === "all") {
+                        poly.setAttribute('stroke-width', '2');
+                        poly.setAttribute('opacity', '0.8');
+                    }
+                });
+            });
+        }
+
+        // 调整图例布局
+        function adjustLegend() {
+            const legend = document.getElementById('legend');
+            if (window.innerWidth < 1150) {
+                // 中等屏幕：图例移至底部，两列布局
+                legend.setAttribute('transform', 'translate(180, 580)');
+            } 
+            if (window.innerWidth < 768) {
+                // 小屏幕：图例移至底部，单列布局
+                legend.setAttribute('transform', 'translate(320, 580)');
+            }
+            if (window.innerWidth >= 1150) {
+                // 大屏幕：右侧布局
+                legend.setAttribute('transform', 'translate(690, 100)');
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initRadarChart);
+    </script>
+</div>
+    
+<!-- 势力人物图鉴 -->
+<section id="faction-characters" class="py-20 relative bg-wasteland-dark">
+    <div class="container mx-auto px-4">
+        <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4 text-wasteland-neon text-shadow-neon text-center">
+            <i class="fa fa-users mr-3"></i>势力人物图鉴
+        </h2>
+        <p class="text-center max-w-3xl mx-auto mb-12 text-wasteland-light/80">
+            废土世界中的关键人物，他们的选择将决定人类文明的未来轨迹
+        </p>
+        
+        <!-- 阶段切换按钮 -->
+        <div class="flex justify-center mb-10 flex-wrap gap-3">
+            <button class="char-phase-btn active px-6 py-2 bg-wasteland-faction-federation/50 hover:bg-wasteland-faction-federation/70 text-white rounded-sm transition-colors" data-phase="1">
+                第一阶段：独裁与反抗（2071-2101）
+            </button>
+            <button class="char-phase-btn px-6 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 text-white rounded-sm transition-colors" data-phase="2">
+                第二阶段：重生与毁灭（2101-2122）
+            </button>
+        </div>
+        
+        <!-- 第一阶段人物（已包含机械教） -->
+        <div class="char-phase active" data-phase="1">
+            <!-- 废土联邦人物 -->
+            <div class="mb-16">
+                <h3 class="text-xl font-bold mb-6 text-wasteland-faction-federation border-b border-wasteland-faction-federation/30 pb-2">
+                    <i class="fa fa-university mr-2"></i>废土联邦
+                </h3>
+                
+                <!-- 主要人物 -->
+                <div class="mb-8 overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-6 min-w-max">
+                        <!-- 沃克 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-federation faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-federation/50">
+                                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/8a4b09028dac49868b5d2a546df55443~tplv-a9rns2rl98-image.image?rcl=20250831204137E14156712C776572FC98&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757248898&amp;x-signature=SHoENjddQ%2FCiXQsXv2PBudYPSyQ%3D" alt="沃克总统" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">沃克</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-federation/30 text-xs rounded">最高领袖</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">
+                                        原美国副总统，核战爆发后建立废土联邦。冷酷无情，坚信铁腕统治是人类存续的唯一途径。
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>68岁（2095年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>战略家、铁腕统治者</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>建立绝对集权新秩序</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>死于"自由日行动"</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 伊莎贝拉 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-federation faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-federation/50">
+                                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/516d2c3360444842a5fb0282e786541d~tplv-a9rns2rl98-image.image?rcl=2025083121154869DBF17469CC427EA9A5&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757250949&amp;x-signature=7V7dASxmzYDXHTJvGtrBUWzS8HM%3D" alt="伊莎贝拉将军" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">威廉姆斯</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-federation/30 text-xs rounded">军事指挥官</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">前三角洲部队成员，废土联邦军事力量的实际掌控者，忠诚于沃克，拥有卓越的军事才能，成功抵御了多次外部威胁。</p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>46岁（2095年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>战术大师、心狠手辣</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>保障联邦安全与稳定</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>在"自由日行动"中战死</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 次要人物 -->
+                <div class="overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-4 min-w-max">
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">刀疤</h5>
+                            <p class="text-sm mb-2">暗影军团副指挥官，以残酷无情闻名</p>
+                            <span class="text-xs text-wasteland-light/70">与斯巴达组织长期对抗</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">塔普森博士</h5>
+                            <p class="text-sm mb-2">废土联邦科学家，负责能源与辐射研究</p>
+                            <span class="text-xs text-wasteland-light/70">暗中同情反抗势力</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">维克多</h5>
+                            <p class="text-sm mb-2">黑面具组织指挥官，顶级黑客，监控所有通讯网络</p>
+                            <span class="text-xs text-wasteland-light/70">与白面具是宿敌</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">本杰明</h5>
+                            <p class="text-sm mb-2">资源分配部长，控制着联邦大部分物资</p>
+                            <span class="text-xs text-wasteland-light/70">因腐败被斯巴达掌握把柄</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 地铁联邦人物 -->
+            <div class="mb-16">
+                <h3 class="text-xl font-bold mb-6 text-wasteland-faction-metro border-b border-wasteland-faction-metro/30 pb-2">
+                    <i class="fa fa-subway mr-2"></i>地铁联邦
+                </h3>
+                
+                <!-- 主要人物 -->
+                <div class="mb-8 overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-6 min-w-max">
+                        <!-- 老霍克 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-metro faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-metro/50">
+                                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/03c600ea415946fc9bb009b96f63c200~tplv-a9rns2rl98-image.image?rcl=202508312115173990CAABE64956F4DAD2&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757250918&amp;x-signature=iTJNzBcmJ8wGhpyMyQWhRo7pIyc%3D" alt="老霍克" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">老霍克</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-metro/30 text-xs rounded">17号站长老</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">
+                                        地铁联邦最受尊敬的长者，曾是城市工程师，熟悉所有地铁系统。倡导与地面势力和平共处。
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>75岁（2095年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>智慧、和平主义者</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>建立地铁与地面的共存关系</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>被暴动者袭击至死</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 次要人物 -->
+                <div class="overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-4 min-w-max">
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">亨特</h5>
+                            <p class="text-sm mb-2">激进者领袖，主张武力夺取地面资源</p>
+                            <span class="text-xs text-wasteland-light/70">多次策划对联邦的袭击</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">丹尼尔</h5>
+                            <p class="text-sm mb-2">闯荡者首领，熟悉地面地形与变异生物</p>
+                            <span class="text-xs text-wasteland-light/70">与寻猎者有合作关系</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">雷克斯</h5>
+                            <p class="text-sm mb-2">暴动者头目，控制着地铁枢纽区域</p>
+                            <span class="text-xs text-wasteland-light/70">以残忍和贪婪闻名</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 斯巴达人物 -->
+            <div class="mb-16">
+                <h3 class="text-xl font-bold mb-6 text-wasteland-faction-sparta border-b border-wasteland-faction-sparta/30 pb-2">
+                    <i class="fa fa-shield mr-2"></i>斯巴达
+                </h3>
+                
+                <!-- 主要人物 -->
+                <div class="mb-8 overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-6 min-w-max">
+                        <!-- 老乔 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-sparta faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-sparta/50">
+                                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/d976b37dd39d4cf399f3028dd7cc90c3~tplv-a9rns2rl98-image.image?rcl=2025083121164064EF7245C6B4117EDB26&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757251002&amp;x-signature=Pl8Vkwo1dPuXONLX3ZuqLJD%2FM7I%3D" alt="老乔" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">老乔</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-sparta/30 text-xs rounded">创始人</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">
+                                        前历史教授，核战幸存者，斯巴达组织的领导者，目睹联邦的暴政后决心反抗，主张建立平等联邦，拥有强大的人格魅力和战略眼光，是反抗运动的精神领袖。
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>57岁（2095年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>理想主义者、战略家</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>推翻联邦独裁，建立平等社会</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>被暗影军团抓捕后行刑处死</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 凯 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded rounded overflow-hidden border-l-4 border-wasteland-faction-sparta faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-sparta/50">
+                                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/538813193863463abf9800f1ed0be769~tplv-a9rns2rl98-image.image?rcl=20250831211809CB330636A96D3873504A&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757251089&amp;x-signature=dlS5er%2FNfaMTh0kzHBu4NQL8YGA%3D" alt="凯" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">老石</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-sparta/30 text-xs rounded">行动指挥官</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">退伍军人，加入斯巴达成为斯巴达的军事指挥官。精通渗透与情报工作，策划了多次针对联邦的关键行动。性格冷静果断，是老乔最信任的助手。</p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>38岁（2095年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>战术专家、潜行大师大师</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>瓦解联邦军事力量</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>在与毁灭者联盟的战斗中中牺牲</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 次要人物 -->
+                <div class="overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-4 min-w-max">
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">罗根</h5>
+                            <p class="text-sm mb-2">暗影军团间谍，为斯巴达提供联邦机密情报</p>
+                            <span class="text-xs text-wasteland-light/70">因不满联邦而加入斯巴达</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">玛丽亚</h5>
+                            <p class="text-sm mb-2">医疗负责人，曾是战地医生</p>
+                            <span class="text-xs text-wasteland-light/70">因理念相同而加入斯巴达</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">杰克</h5>
+                            <p class="text-sm mb-2">武器专家，擅长改造战前装备</p>
+                            <span class="text-xs text-wasteland-light/70">为反抗军提供技术支持</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 机械教人物（已移至第一阶段） -->
+            <div>
+                <h3 class="text-xl font-bold mb-6 text-wasteland-faction-machine border-b border-wasteland-faction-machine/30 pb-2">
+                    <i class="fa fa-cogs mr-2"></i>核子教
+                </h3>
+                
+                <!-- 主要人物 -->
+                <div class="mb-8 overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-6 min-w-max">
+                        <!-- 技工长 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-machine faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-machine/50">
+                                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/f8c83363e2414a7dbd3ccbf01dbe08ef~tplv-a9rns2rl98-image.image?rcl=202508312118340D5660416AD69180A4BF&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757251115&amp;x-signature=2jvnyUYKKUzlpqAeqq3DTMf%2BMs4%3D" alt="技工长" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">先知</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-machine/30 text-xs rounded">核子教教主</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">
+                                        核战前是饱受工作折磨的公务员，生活艰苦，在核战争后四处流浪意外发现了核武器，认为只有核武器才能够改变世界，洗刷这个世界的罪恶
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>39岁（2095年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>精神失常、反人类倾向</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>清除世间的污秽，让世界得到新生</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>引爆核弹后被炸身亡</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 次要人物 -->
+                <div class="overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-4 min-w-max">
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">赤核</h5>
+                            <p class="text-sm mb-2">先知最狂热的信徒，四处为核子教招揽教徒</p>
+                            <span class="text-xs text-wasteland-light/70">先知死后继承先知的意志</span>
+                        </div>
+                        
+                                           
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 第二阶段人物（已移除机械教） -->
+        <div class="char-phase hidden" data-phase="2">
+            <!-- 新哈兰联邦人物 -->
+            <div class="mb-16">
+                <h3 class="text-xl font-bold mb-6 text-wasteland-faction-neworder border-b border-wasteland-faction-neworder/30 pb-2">
+                    <i class="fa fa-city mr-2"></i>新哈兰市
+                </h3>
+                
+                <!-- 主要人物 -->
+                <div class="mb-8 overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-6 min-w-max">
+                        <!-- 艾莉森 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-neworder faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-neworder/50">
+                                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/93b403aeb7fe4897a30b5c6968d0eadc~tplv-a9rns2rl98-image.image?rcl=20250831212724FC734E24722C2A19D44C&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757251645&amp;x-signature=VPrCGsrl3HdSCA15G7J7vzgOVVU%3D" alt="艾莉森" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">迪伦</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-neworder/30 text-xs rounded">守望者领导人</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">斯巴达残余成员，曾是哈兰市警察，继承了斯巴达的理念，2101年核爆后带领幸存者建立新哈兰市。试图在秩序与自由之间寻找平衡。</p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>37岁（2115年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>勇敢、务实、有担当</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>建立平衡自由与秩序的新社会</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>在新哈兰市沦陷后离开</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 马库斯二世 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-neworder faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-neworder/50">
+                                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/5d2441ec63c949f7a4e5b40ea32f7fa1~tplv-a9rns2rl98-image.image?rcl=20250831212506EEFB7D415C89667A9D90&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757251507&amp;x-signature=xs1yeNXoIUB3JbPqII646yl4XnA%3D" alt="马库斯二世" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">黑爪</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-neworder/30 text-xs rounded">不义联盟领导人</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">
+                                        前暗影军团分队队长，在哈兰市被轰炸后幸存，一直在哈兰市附近徘徊游荡，为自身安全与其他势力拉帮结派，后良心发现与守望者合作。
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>42岁（2115年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>战术专家、城府深、救赎者</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>防止历史悲剧重演</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>在天堂伞公司入侵时牺牲</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 次要人物 -->
+                <div class="overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-4 min-w-max">
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">蛇影</h5>
+                            <p class="text-sm mb-2">前暗影军团分队副队长，因不满黑爪同意与守望者合作而离开不义联盟组建裂影行者</p>
+                            <span class="text-xs text-wasteland-light/70">与守望者组织长期对抗</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">铁镐</h5>
+                            <p class="text-sm mb-2">新地铁联邦领导人</p>
+                            <span class="text-xs text-wasteland-light/70">以前是工程人员，带队重建了新地铁联邦</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">赤核</h5>
+                            <p class="text-sm mb-2">核子教残党，后期组建净化会</p>
+                            <span class="text-xs text-wasteland-light/70">试图再次摧毁新哈兰市</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 核子教人物 -->
+            <div class="mb-16">
+                <h3 class="text-xl font-bold mb-6 text-wasteland-faction-nuclear border-b border-wasteland-faction-nuclear/30 pb-2">
+                    <i class="fa fa-radiation mr-2"></i>新秩序政府
+                </h3>
+                
+                <!-- 主要人物 -->
+                <div class="mb-8 overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-6 min-w-max">
+                        <!-- 先知 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-nuclear faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-nuclear/50">
+                                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/8386063401c54d28afb238acf1260504~tplv-a9rns2rl98-image.image?rcl=20250831213158A00A9284BDAF8FFCA2FA&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757251918&amp;x-signature=WhYzhPeoZuDM%2BL2I%2FkGk25qdIv0%3D" alt="先知" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">罗德里格斯</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-nuclear/30 text-xs rounded">最高指挥官</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">
+                                        前海军陆战队军官，为人严厉，领导能力强，集结了部分美国军队残余士兵
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>51岁（2115年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>有略谋、有凝聚力</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>引发全球"净化"核爆</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">结局</span>
+                                            <span>在抵抗天堂伞公司残党时被感染后自杀</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 次要人物 -->
+                <div class="overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-4 min-w-max">
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">斯柯特</h5>
+                            <p class="text-sm mb-2">侦察队队长，和罗德里格斯理念不同后导致新秩序政府分裂</p>
+                            <span class="text-xs text-wasteland-light/70">在与天堂伞残党领导人维克托战斗因过量注射病毒死亡</span>
+                        </div>
+                        
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 保护伞人物 -->
+            <div>
+                <h3 class="text-xl font-bold mb-6 text-wasteland-faction-umbrella border-b border-wasteland-faction-umbrella/30 pb-2">
+                    <i class="fa fa-flask mr-2"></i>天堂伞公司
+                </h3>
+                
+                <!-- 主要人物 -->
+                <div class="mb-8 overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-6 min-w-max">
+                        <!-- 艾拉博士 -->
+                        <div class="bg-wasteland-dark/70 backdrop-blur-sm rounded overflow-hidden border-l-4 border-wasteland-faction-umbrella faction-card-hover w-[550px]">
+                            <div class="p-5 flex gap-5">
+                                <div class="w-1/3">
+                                    <div class="aspect-square rounded overflow-hidden border-2 border-wasteland-faction-umbrella/50">
+                                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/667d1ba5bb124532b1bd648ce669dc76~tplv-a9rns2rl98-image.image?rcl=20250831213311C9AE88E2B933687D129E&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1757251992&amp;x-signature=OqhZvBTzj2Vb8Dr7zH035SZMEqk%3D" alt="艾拉博士" class="w-full h-full object-cover">
+                                    </div>
+                                </div>
+                                <div class="w-2/3">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h4 class="text-lg font-bold text-wasteland-neon">索杰斯</h4>
+                                        <span class="px-2 py-1 bg-wasteland-faction-umbrella/30 text-xs rounded">公司总裁、领导人</span>
+                                    </div>
+                                    <p class="mb-4 text-sm leading-relaxed">
+                                        生物基因研究公司总裁，内心扭曲黑暗，极度渴望力量，致力于研发病毒统治核战争后的新世界。
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <span class="block text-wasteland-light/70">年龄</span>
+                                            <span>45岁（2115年）</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">特点</span>
+                                            <span>道德沦丧、无情</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">目标</span>
+                                            <span>通过基因改造实现人类进化</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-wasteland-light/70">现状</span>
+                                            <span>在与新秩序政府的决战中身亡</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              <!-- 次要人物 -->
+                <div class="overflow-x-auto pb-4 horizontal-scroll">
+                    <div class="flex gap-4 min-w-max">
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">维克托</h5>
+                            <p class="text-sm mb-2">天堂伞公司副总裁，天堂伞残党领导人</p>
+                            <span class="text-xs text-wasteland-light/70">在与变异后的斯柯特战斗时因被病毒侵蚀身亡，最终导致新哈兰市被病毒肆虐</span>
+                        </div>
+                        
+                        <div class="bg-wasteland-primary/20 p-4 rounded faction-card-hover w-[260px]">
+                            <h5 class="font-bold text-wasteland-neon mb-2">伊莱亚斯博士</h5>
+                            <p class="text-sm mb-2">天堂伞公司首席研究员</p>
+                            <span class="text-xs text-wasteland-light/70">被新秩序政府绑架，后协助新秩序政府研发病毒血清</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    
+</section>
+
+<!-- 人物阶段切换脚本 -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const charPhaseBtns = document.querySelectorAll('.char-phase-btn');
+        const charPhases = document.querySelectorAll('.char-phase');
+        
+        charPhaseBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 切换按钮状态
+                charPhaseBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-wasteland-faction-federation/50');
+                    b.classList.add('bg-wasteland-primary/30');
+                });
+                btn.classList.add('active', 'bg-wasteland-faction-federation/50');
+                btn.classList.remove('bg-wasteland-primary/30');
+                
+                // 切换人物内容
+                const targetPhase = btn.getAttribute('data-phase');
+                charPhases.forEach(phase => {
+                    if (phase.getAttribute('data-phase') === targetPhase) {
+                        phase.classList.remove('hidden');
+                        phase.classList.add('active');
+                    } else {
+                        phase.classList.add('hidden');
+                        phase.classList.remove('active');
+                    }
+                });
+            });
+        });
+    });
+</script>
+            
+
+    <!-- 剧情时间轴 -->
+    <section id="timeline" class="py-20 relative">
+        <div class="container mx-auto px-4">
+            <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4 text-wasteland-neon text-shadow-neon text-center">
+                <i class="fa fa-clock-o mr-3"></i>剧情时间轴
+            </h2>
+            <p class="text-center max-w-3xl mx-auto mb-12 text-wasteland-light/80">
+                从独裁到生化末日（2071-2122），人类文明的挣扎与毁灭
+            </p>
+            
+<!-- 时间轴导航 -->
+            <div class="flex overflow-x-auto pb-4 mb-10 timeline-nav-container">
+                <div class="flex space-x-2 mx-auto">
+                    <button class="timeline-nav-btn active whitespace-nowrap px-4 py-2 bg-wasteland-primary/50 hover:bg-wasteland-primary/70 rounded-sm transition-colors" data-phase="1">
+                        2071-2078：独裁建立与早期抗争
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="2">
+                        2079-2087：反抗崛起与联盟形成
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="3">
+                        2088-2091：独裁终结与文明复兴
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="4">
+                        2092-2098：危机爆发与势力更迭
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="5">
+                        2099-2101：灭哈联盟与哈兰毁灭
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="6">
+                        2111-2113：故土重归与三权雏形
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="7">
+                        2113-2114：危机破局与秩序稳固
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="8">
+                        2117-2118：生化危机与新哈兰沦陷
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="9">
+                        2119：新哈兰反攻与再沦陷
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-primary/30 hover:bg-wasteland-primary/50 rounded-sm transition-colors" data-phase="10">
+                        2120-2121：新秩序统治与分裂
+                    </button>
+                    <button class="timeline-nav-btn whitespace-nowrap px-4 py-2 bg-wasteland-accent/30 hover:bg-wasteland-accent/50 rounded-sm transition-colors" data-phase="11">
+                        2122：生化再临与新哈兰终局
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 时间轴内容 -->
+            <div class="max-w-4xl mx-auto">
+                <!-- 阶段1：2071-2078 独裁建立与早期抗争 -->
+                <div class="timeline-phase active" data-phase="1">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2071-2078：独裁建立与早期抗争</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2071年</strong>：核战后哈兰成低辐射安全区，沃克建"废土联邦"，推行资源身份等级制</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2072年</strong>：沃克组"暗影军团"，"边境巡逻队"（灰影前身）成立，老核建"核子教"雏形</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2075年</strong>：地下地铁改造完成（15万幸存者成"地铁联邦"），"境外情报队"（寻猎者前身）成立</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">4.</span>
+                                        <span><strong>2078年</strong>：老乔建"斯巴达"、白夜建"白面具"反联邦；"青铜树"推食人政策；核子教办"核祭仪式"焚反对者</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 沃克：建立独裁统治，垄断资源</li>
+                                    <li>• 暗影军团：镇压反抗，维护资源等级制度</li>
+                                    <li>• 斯巴达/白面具：首批反联邦势力，分别以平民反抗、科技复兴为目标</li>
+                                    <li>• 青铜树：以"献祭食人"洗脑民众，推行残忍政策</li>
+                                    <li>• 核子教（老核）：传播"核辐射进化"理念，2078年显现极端属性</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    哈兰是美国少数安全区，资源被联邦高层垄断，平民受压榨；核子教在外部崛起，青铜树在内部滋生，极端思想扩散，城市秩序混乱。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段2：2079-2087 反抗崛起与联盟形成 -->
+                <div class="timeline-phase hidden" data-phase="2">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2079-2087：反抗崛起与联盟形成</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2079年</strong>："境外情报队""边境巡逻队"因联邦暴政叛离</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2080年</strong>：联邦创"黑面具"被瓦解，斯巴达与白面具结"生存-文明联盟"；核子教"先知"继位囤核弹部件</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2084年</strong>：反抗联盟炸联邦武器库，寻猎者曝光青铜树"尸骨坑"</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">4.</span>
+                                        <span><strong>2087年</strong>：灰影部队勾结地铁激进者攻联邦失败；锻铁兄弟会派人助哈兰建设</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 寻猎者/灰影部队：从联邦分裂，成为反抗力量或不稳定因素</li>
+                                    <li>• 生存-文明联盟：斯巴达与白面具合作，形成反抗核心力量</li>
+                                    <li>• 核子教（先知）：转向极端化，开始囤积核武器部件</li>
+                                    <li>• 锻铁兄弟会：首次介入哈兰事务，带来技术支持</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    联邦统治出现裂痕，反抗势力形成联盟；青铜树食人事件曝光引发恐慌；外部核子教威胁加剧，哈兰陷入内外交困的局面。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段3：2088-2091 独裁终结与文明复兴 -->
+                <div class="timeline-phase hidden" data-phase="3">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2088-2091：独裁终结与文明复兴</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2088年</strong>：“自由日行动” 灭联邦，沃克被处决，临时议会推 “资源共享”</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2089年</strong>：人类与变种人签《和平协议》，哈兰迎核战后首雨，启动 “全球信号搜索”</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2090年</strong>：“寻路小队” 联 8 大区域建 “全球反抗联盟”</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">4.</span>
+                                        <span><strong>2091年</strong>：“全球反抗联盟” 剿灭智械教（残党逃）、核子教（主力溃）、青铜树（彻底灭），推 “变种人家园计划”</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 沃克：被刺杀，标志联邦独裁统治终结</li>
+                                    <li>• 斯巴达：主导建立临时政府，成为哈兰新秩序核心</li>
+                                    <li>• 白面具：从地下转向公开，启动辐射净化计划</li>
+                                    <li>• 智械教：开始展示军事实力，首代战斗机器人诞生</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    哈兰进文明复兴期，秩序重建，人类与变种人共处；内外威胁解除，成美国废土 “文明存续” 核心据点
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段4：2092-2098 危机爆发与势力更迭 -->
+                <div class="timeline-phase hidden" data-phase="4">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2092-2098：危机爆发与势力更迭</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2094年</strong>：“红雾” 蔓延，智械教残党占哈兰，“火种小队” 携技术撤离；核子教残党收拢成员</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2095年</strong>：白夜、凯恩反攻战死，反抗力量驱红雾夺哈兰；白面具、寻猎者消亡</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2096年</strong>：骨刺重组灰影推 “灰色恐怖”，核子教表面臣服</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">4.</span>
+                                        <span><strong>2097年</strong>：烈牙、黑斧灭灰影，黑斧掌权后腐败</span>
+                                    </li>                
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">5.</span>
+                                        <span><strong>2095年</strong>：老石联变种人推翻黑斧，重建议会；核子教移西部核掩体</span>
+                                </li></ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 红雾：被智械教利用的生物危机・智械教残党：暂占哈兰后被击退</li>
+                                    <li>• 灰影（骨刺）：高压统治・烈牙 / 黑斧：先反灰影，后黑斧腐败</li>
+                                    <li>• 斯巴达（老石）：重建秩序・核子教残党：蛰伏恢复</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    哈兰历红雾、智械教占领，核心反抗势力消亡；虽回归 “平等共享”，但元气大伤；核子教暗蓄力量
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段5：2099-2101 灭哈联盟与哈兰毁灭 -->
+                <div class="timeline-phase hidden" data-phase="5">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2099-2101：灭哈联盟与哈兰毁灭</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2099年</strong>：暗影残党+智械教+邪恶变种人组"毁灭者联盟"；核子教残党（先知回归）供核技术</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2100年</strong>：“毁灭者联盟” 陷哈兰，核心势力战死；核子教掌核设施</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2101年</strong>：“毁灭者联盟” 内讧，核子教引爆核弹，阿桂、迪伦带 5000 幸存者移西部低辐射区</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 毁灭者联盟：各方势力临时勾结，因利益冲突迅速瓦解</li>
+                                    <li>• 核子教（先知）：主导核爆毁哈兰</li>
+                                    <li>• 斯巴达：带幸存者承续文明・原哈兰势力：基本消亡</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    哈兰成高辐射死亡区；核子教溃散，幸存者西移，文明临断代风险
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段6：2111-2113 故土重归与三权雏形 -->
+                <div class="timeline-phase hidden" data-phase="6">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2111-2113：故土重归与三权雏形</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2111年</strong>：哈兰核爆10年后辐射下降，迪伦带 300 幸存者返哈兰重建，守望者、不义联盟、救世军雏形现</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2112年</strong>：不义联盟毁灌溉管，圣手双面挑拨，圣手暴露独裁目标，迪伦、黑爪联手灭圣手</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2113年</strong>：守望者与不义联盟订 “和平协议”，农场、学校启用，新哈兰秩序稳，幸存者达 5 万</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 守望者：旧哈兰幸存者组成，致力于恢复秩序</li>
+                                    <li>• 不义联盟：由反派残部组成，企图霸占新哈兰</li>
+                                    <li>• 救世军：外来势力，表面中立实则有野心</li>
+                                    <li>• 天堂伞公司：秘密推进生化人研究，"暴君"项目取得进展</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">新哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    哈兰废墟上重建的新哈兰市成为新的生存据点，哈兰从核爆废墟复苏，基础设恢复，幸存者凝聚力强；“南部同伙” 成潜在隐患
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段7：2113-2114 危机破局与秩序稳固 -->
+                <div class="timeline-phase hidden" data-phase="7">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2113-2114：危机破局与秩序稳固</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2113年末</strong>：“净化会” 囤辐射弹欲污染水源，影蛇组 “裂影行者” 勾净化会，净化会雇 “终结者” 袭哨站，影蛇伏击黑爪</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2114年</strong>：小石伤终结者（误踩辐射弹死），护卫队灭净化会</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2114年末</strong>：黑爪灭裂影行者，俘影蛇 5. 2114 年春：新哈兰扩农场、固安全区，设 “平民监督会”</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 净化会：核子教衍生势力，被灭</li>
+                                    <li>• 裂影行者：不义联盟分裂势力，被击溃</li>
+                                    <li>• 守望者及不义联盟：主导破局</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">新哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    新哈兰秩序升级，民生、防御加强；内部危机解除，“民生共享、武力护民” 落地    
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段8：2117-2118 生化危机与新哈兰沦陷 -->
+                <div class="timeline-phase hidden" data-phase="8">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2117-2118：生化危机与新哈兰沦陷</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2117年</strong>：新哈兰有 3 座农场，不义联盟变守护者，南部物资队遇袭（留天堂伞徽章）</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2118年初</strong>：守望者及不义联盟战 “复仇使者” 与 “暴君部队”，黑爪战死 </span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2118年末</strong>：二代暴君空降，救世军投天堂伞建 “双头蛇法庭” 建立新乌托邦，新哈兰沦陷，幸存者逃新地铁联邦；</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 双头蛇法庭：救世军与天堂伞的傀儡政权，控制新哈兰，建立新乌托邦</li>
+                                    <li>• 守望者：抗生化战争，带残部逃新地铁联邦</li>
+                                    <li>• 不义联盟：黑爪与蛇影同归于尽</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">新哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    新哈兰被改名为"新乌托邦"，处于双头蛇法庭的独裁统治下，沦陷为 “生化囚笼”，反乌托邦联盟在地下活动，新的反抗斗争开始
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段9：2119 新哈兰反攻与再沦陷 -->
+                <div class="timeline-phase hidden" data-phase="9">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2119：新哈兰反攻与再沦陷</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2119年初</strong>：迪伦带残部抵新地铁联邦（获铁镐接纳），组建反乌托邦联盟，研成电磁脉冲弹</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2119年中</strong>：联盟（1500 人）遭夜枭突袭溃败，灰牙获暴君核心容器，多名影刃成员注射暴君病毒变生化人</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2119年末</strong>：影刃小队“恶灵猎手”突袭，夺回东部、北部，救平民、毁弹药库，迪伦带幸存者返东部实现半城光复，天堂伞加速研四代暴君</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">4.</span>
+                                        <span><strong>2119年中</strong>：迪伦夺南部，索杰斯杀夜枭掌权，索杰斯（暴君 R）率四代暴君清剿，灰牙昏迷、铁镐战死、迪伦重伤，新秩序政府追踪生化信号抵达</span>
+                                </li></ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 反乌托邦联盟：形成临时联军，共同对抗天堂伞</li>
+                                    <li>• 天堂伞公司：索杰斯杀夜枭、率四代暴君清剿，建 “进化统治”</li>
+                                    <li>• 新秩序政府：追踪天堂伞公司，筹备新战争</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">新哈兰市状态</h4>
+                                <p class="text-sm md:text-base">
+                                    残部立足新地铁联邦，反攻获半城光复，士气回升，新哈兰再陷天堂伞 “进化统治”，联盟消亡，新秩序政府介入，新战争将至
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段10：2120-2121 新秩序统治与分裂 -->
+                <div class="timeline-phase hidden" data-phase="10">
+                    <div class="relative pl-10 pb-8 before:timeline-connector">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-neon flex items-center justify-center z-10">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-neon">2120-2121：新秩序统治与分裂</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">1.</span>
+                                        <span><strong>2120年</strong>：新秩序政府特工乌鸦潜入天堂伞研究所，擒获伊莱亚斯博士，夺取病毒机密与原始毒株，研发 “暴君病毒血清”</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">2.</span>
+                                        <span><strong>2120年末</strong>：新秩序发起总攻，罗德里格斯带队决战索杰斯，天堂伞残余逃亡，新秩序接管新哈兰升星条旗</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">3.</span>
+                                        <span><strong>2121年末</strong>：新哈兰进重建期，临时住房、商贩、学校恢复；新秩序内部分裂（罗德里格斯保守派 vs 麦柯特前进派）</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-neon mr-2">4.</span>
+                                        <span><strong>2121年末</strong>：前进派莉娜遭保守派马库斯误伤，矛盾激化引发内战，后两派签停战协议，分裂为西哈兰政府（保守派）与东哈兰政府（前进派），中央广场设中立区</span>
+                                </li></ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物动态</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 新秩序政府：分裂为西哈兰（保守派）和东哈兰（前进派）</li>
+                                    <li>• 天堂伞公司：索杰斯战死，残余逃亡隐匿发展，秘密研发更强大的生物兵器</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-light/10">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">区域状态</h4>
+                                <p class="text-sm md:text-base">
+                                    新哈兰由新秩序政府控制，但内部因理念分歧而分裂，内战爆发，城市分裂，重建成果受损，天堂伞的威胁依然存在且不断升级
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 阶段11：2122 生化再临与新哈兰终局 -->
+                <div class="timeline-phase hidden" data-phase="11">
+                    <div class="relative pl-10 pb-8">
+                        <div class="absolute left-0 top-0 w-6 h-6 rounded-full bg-wasteland-accent flex items-center justify-center z-10 animate-pulse">
+                            <div class="w-3 h-3 rounded-full bg-wasteland-dark"></div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6 text-wasteland-accent text-shadow-accent">2122：生化再临与新哈兰终局</h3>
+                        
+                        <div class="space-y-8">
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-accent/30">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">核心事件详情</h4>
+                                <ul class="space-y-3 text-sm md:text-base">
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-accent mr-2">1.</span>
+                                        <span><strong>2122年初</strong>：天堂伞残党维克多携 “暴虐者” 突袭西哈兰，投病毒喷雾造丧尸潮；东西哈兰合组 “希望阵线”，伊莱亚斯改 “病毒抑制炮” 破暴虐者防御；反攻旧机场时罗德里格斯牺牲</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-accent mr-2">2.</span>
+                                        <span><strong>2122年中</strong>：维克多注射 “暴虐 X-9 病毒” 变异（3 米身高、膜翼），突袭希望阵线营地；麦柯特注射三支暴君 R 病毒畸变，与维克多同归于尽</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-wasteland-accent mr-2">3.</span>
+                                        <span><strong>2122年末</strong>：最终天堂伞残党溃散，新哈兰全域被病毒污染，幸存平民携遗物向废土东部迁徙，新哈兰沦为废弃死城新哈兰，新哈兰市命运未知...</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-accent/30">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">重要势力/人物最终命运</h4>
+                                <ul class="space-y-2 text-sm md:text-base">
+                                    <li>• 希望阵线：团结所有幸存者，进行最后的反击，麦柯特与维克多同归于尽</li>
+                                    <li>• 天堂伞公司：维克多研发暴虐者与 X-9 病毒，主导二次入侵</li>
+                                    <li>• 所有幸存者：面临最终抉择，是毁灭还是新生？</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-wasteland-dark/50 p-5 rounded border border-wasteland-accent/30">
+                                <h4 class="font-bold text-lg mb-3 text-wasteland-accent">新哈兰终局</h4>
+                                <p class="text-sm md:text-base">
+                                    2122年的最终战役决定人类命运，全域病毒污染，城市沦为死城，幸存者撤离，向东部迁徙寻求新出路，承续文明
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+  
+
+    <!-- 页脚 -->
+    <footer class="bg-wasteland-primary/30 border-t border-wasteland-light/10 py-10">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <div class="flex items-center">
+                        <span class="text-wasteland-neon text-xl font-bold tracking-wider mr-2">废土纪元</span>
+                        <span class="text-xs bg-wasteland-accent/20 text-wasteland-accent px-2 py-1 rounded">2122</span>
+                    </div>
+                    <p class="text-sm text-wasteland-light/60 mt-2">© 2122 XXXBei. 保留所有权利.</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-wasteland-light/70 hover:text-wasteland-neon transition-colors">
+                        <i class="fa fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-wasteland-light/70 hover:text-wasteland-neon transition-colors">
+                        <i class="fa fa-discord text-xl"></i>
+                    </a>
+                    <a href="#" class="text-wasteland-light/70 hover:text-wasteland-neon transition-colors">
+                        <i class="fa fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-wasteland-light/70 hover:text-wasteland-neon transition-colors">
+                        <i class="fa fa-youtube-play text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-wasteland-light/10 text-center text-sm text-wasteland-light/50">
+                <p>警告：本内容包含暴力、恐怖及令人不适的场景，适合18岁以上观众</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 关闭移动菜单（如果打开）
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                }
+            });
+        });
+
+        // 势力图鉴阶段切换
+        const phaseBtns = document.querySelectorAll('.phase-btn');
+        const factionPhases = document.querySelectorAll('.faction-phase');
+        
+        phaseBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const phase = this.getAttribute('data-phase');
+                
+                // 更新按钮状态
+                phaseBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-wasteland-faction-federation/50');
+                    b.classList.add('bg-wasteland-primary/30');
+                });
+                this.classList.add('active', 'bg-wasteland-faction-federation/50');
+                this.classList.remove('bg-wasteland-primary/30');
+                
+                // 显示对应阶段
+                factionPhases.forEach(phaseEl => {
+                    if (phaseEl.getAttribute('data-phase') === phase) {
+                        phaseEl.classList.remove('hidden');
+                        phaseEl.classList.add('active');
+                    } else {
+                        phaseEl.classList.add('hidden');
+                        phaseEl.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // 时间轴阶段切换
+        const timelineNavBtns = document.querySelectorAll('.timeline-nav-btn');
+        const timelinePhases = document.querySelectorAll('.timeline-phase');
+        
+        timelineNavBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const phase = this.getAttribute('data-phase');
+                
+                // 更新按钮状态
+                timelineNavBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-wasteland-primary/50');
+                    b.classList.add('bg-wasteland-primary/30');
+                });
+                this.classList.add('active', 'bg-wasteland-primary/50');
+                this.classList.remove('bg-wasteland-primary/30');
+                
+                // 显示对应阶段
+                timelinePhases.forEach(phaseEl => {
+                    if (phaseEl.getAttribute('data-phase') === phase) {
+                        phaseEl.classList.remove('hidden');
+                        phaseEl.classList.add('active');
+                    } else {
+                        phaseEl.classList.add('hidden');
+                        phaseEl.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // 动态更新幸存者数量
+        function updateSurvivorCount() {
+            const countEl = document.getElementById('survivor-count');
+            let current = parseInt(countEl.textContent.replace(/,/g, ''));
+            // 随机波动（小幅度减少，符合废土设定）
+            const change = Math.floor(Math.random() * 10) - 5;
+            const newCount = Math.max(0, current + change);
+            countEl.textContent = newCount.toLocaleString();
+        }
+        
+        // 每10秒更新一次
+        setInterval(updateSurvivorCount, 10000);
+
+        // 动态更新辐射值
+        function updateRadiationLevel() {
+            const valueEl = document.getElementById('radiation-value');
+            const barEl = document.getElementById('radiation-bar');
+            let current = parseFloat(valueEl.textContent);
+            // 随机波动
+            const change = (Math.random() * 2) - 0.5;
+            const newValue = Math.max(0, Math.min(100, current + change)).toFixed(1);
+            valueEl.textContent = `${newValue} rads/h`;
+            barEl.style.width = `${parseFloat(newValue)}%`;
+        }
+        
+        // 每5秒更新一次
+        setInterval(updateRadiationLevel, 5000);
+    </script>
+
+
+    </body></html>
